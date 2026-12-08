@@ -13,6 +13,10 @@ endif
 GEN_SETUP_SCRIPT = sed -e "s+<TARGET_ARCH_ENV_VAR>+$(TARGET_ARCH_ENV_VAR)+" sysroot/setup.sh > $@/setup.sh
 gen-wrapper = sed -e "s+<BIN>+$(1)+" sysroot/wrapper.sh.template > $@/$(1) && chmod +x $@/$(1)
 
+ifneq ($(STATIC_LINKING),true)
+BPFTOOLS_LLVM_LIBS = $(ANDROID_OUT_DIR)/lib/libLLVM.so $(ANDROID_OUT_DIR)/lib/libclang-cpp.so
+endif
+
 BPFTOOLS = $(ANDROID_SYSROOTS_OUT_DIR)/bpftools
 BPFTOOLS_TAR = bpftools-$(NDK_ARCH).tar.gz
 bpftools: $(BPFTOOLS_TAR)
@@ -48,7 +52,7 @@ $(BPFTOOLS):
 	cp $(ANDROID_OUT_DIR)/lib/libbcc.so $@/lib/
 	cp $(ANDROID_OUT_DIR)/lib/libbcc_bpf.so $@/lib/
 	cp -a $(ANDROID_OUT_DIR)/lib/libbpf.so* $@/lib/
-	cp $(ANDROID_OUT_DIR)/lib/libclang.so $@/lib/
+	cp $(ANDROID_OUT_DIR)/lib/libclang.so $(BPFTOOLS_LLVM_LIBS) $@/lib/
 	cp $(ANDROID_OUT_DIR)/lib/libc++_shared.so $@/lib/
 	cp -a $(ANDROID_OUT_DIR)/lib/libelf*.so* $@/lib/
 	cp $(ANDROID_OUT_DIR)/lib/libfl.so $@/lib/
@@ -78,7 +82,7 @@ $(BPFTOOLS_MIN):
 	mkdir -p $@/lib
 	cp $(ANDROID_OUT_DIR)/lib/libbcc_bpf.so $@/lib/
 	cp -a $(ANDROID_OUT_DIR)/lib/libbpf.so* $@/lib/
-	cp $(ANDROID_OUT_DIR)/lib/libclang.so $@/lib/
+	cp $(ANDROID_OUT_DIR)/lib/libclang.so $(BPFTOOLS_LLVM_LIBS) $@/lib/
 	cp $(ANDROID_OUT_DIR)/lib/libc++_shared.so $@/lib/
 	cp -a $(ANDROID_OUT_DIR)/lib/libelf*.so* $@/lib/
 	cp $(ANDROID_OUT_DIR)/lib/liblzma.so $@/lib/

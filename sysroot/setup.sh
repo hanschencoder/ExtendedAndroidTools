@@ -7,7 +7,7 @@ echo "setting up sysroot installed at $SYSROOT"
 
 # links below are required by bcc python library which opens those libs with
 # dlopen. Not the best solution but a solution
-if [[ ! -e $SYSROOT/lib/libbcc.so.0 ]]; then
+if [[ -e $SYSROOT/lib/libbcc.so && ! -e $SYSROOT/lib/libbcc.so.0 ]]; then
     ln $SYSROOT/lib/libbcc.so -s $SYSROOT/lib/libbcc.so.0
 fi
 if [[ ! -e $SYSROOT/lib/libc.so.6 ]]; then
